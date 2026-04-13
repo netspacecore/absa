@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="Absa PMD Test Rules - JUnit 5 Spring Boot Tests"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0
+                             https://pmd.sourceforge.net/ruleset_2_0_0.xsd">
+
+    <description>
+        PMD 7.23.0 ruleset for src/test/java — JUnit 5 test code.
+        Test code is production code: it must be clean, readable, and maintainable.
+        Some thresholds are relaxed (e.g. CognitiveComplexity = 20) because
+        test methods are naturally more verbose than production methods.
+
+        Usage (build.gradle):
+            pmdTest {
+              ruleSetFiles = files('config/pmd/pmd-test-ruleset.xml')
+              ruleSets     = []
+            }
+
+        Full Gradle config example:
+            pmd {
+              toolVersion    = '7.23.0'
+              consoleOutput  = true
+              ruleSets       = []
+              ignoreFailures = false
+            }
+            pmdMain {
+              ruleSetFiles = files('config/pmd/pmd-main-ruleset.xml')
+              reports {
+                html.required = true
+                xml.required  = true
+              }
+              exclude '**/generated/**'
+            }
+            pmdTest {
+              ruleSetFiles = files('config/pmd/pmd-test-ruleset.xml')
+              reports {
+                html.required = true
+                xml.required  = true
+              }
+            }
+            check.dependsOn pmdMain, pmdTest
+    </description>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         JUNIT-SPECIFIC BEST PRACTICES
+         Rules that enforce correct JUnit 5 test patterns.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Every @Test method must contain at least one assertion.
+         Tests without assertions always pass — they are false positives.
+         Use: assertEquals, assertNotNull, assertTrue, assertThrows, verify() etc. -->
+    <rule ref="category/java/bestpractices.xml/JUnitTestsShouldIncludeAssert" />
+
+    <!-- Limit assertions per test to enforce the "one concept per test" principle.
+         Tests with many assertions are testing multiple things at once,
+         making failures hard to diagnose. Aim for 1 assertion; max is 3. -->
+    <rule ref="category/java/bestpractices.xml/JUnitTestContainsTooManyAsserts">
+        <properties>
+            <property name="maximumAsserts" value="3" />
+        </properties>
+    </rule>
+
+    <!-- Add a failure message to assertions for clarity when they fail.
+         assertEquals("Expected status PENDING", "PENDING", txn.getStatus())
+         Without the message, JUnit only shows expected vs actual — no context. -->
+    <rule ref="category/java/bestpractices.xml/JUnitAssertionsShouldIncludeMessage" />
+
+    <!-- Use assertThrows() (JUnit 5) instead of try/catch blocks in tests.
+         try/catch patterns are verbose, fragile, and the test passes if
+         the exception is never thrown (the fail() is often forgotten).
+
+         CORRECT:
+           IllegalArgumentException ex = assertThrows(
+             IllegalArgumentException.class,
+             () -> service.process(null)
+           );
+           assertEquals("Input required", ex.getMessage());
+
+         INCORRECT:
+           try {
+             service.process(null);
+             fail("Expected exception");
+           } catch (IllegalArgumentException e) {
+             assertEquals("Input required", e.getMessage());
+           } -->
+    <rule ref="category/java/bestpractices.xml/JUnitUseExpected" />
+
+    <!-- Test method naming convention — use shouldDoX_whenY or givenX_whenY_thenZ
+         Descriptive test names make failing build output self-explanatory.
+         Bad:  void test1(), void testProcessing(), void checkNull()
+         Good: void shouldReturnPending_whenTransactionIsNew()
+               void shouldThrow_whenInputIsNull() -->
+    <rule ref="category/java/codestyle.xml/MethodNamingConventions" />
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         BEST PRACTICES (general rules that apply equally to test code)
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Never use System.out.println in tests — use assertions or a logger -->
+    <rule ref="category/java/bestpractices.xml/SystemPrintln" />
+
+    <!-- Never use e.printStackTrace() in tests — let the exception propagate -->
+    <rule ref="category/java/bestpractices.xml/AvoidPrintStackTrace" />
+
+    <!-- Unused local variables in test setup methods should be removed -->
+    <rule ref="category/java/bestpractices.xml/UnusedLocalVariable" />
+
+    <!-- Unused private fields in test classes should be removed -->
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateField" />
+
+    <!-- Unused private helper methods in test classes should be removed -->
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod" />
+
+    <!-- Extract repeated string literals to constants — e.g. "PENDING" used in 5 tests
+         should be: private static final String STATUS_PENDING = "PENDING";
+         skipAnnotations = true because @Tag, @DisplayName repeat values legitimately. -->
+    <rule ref="category/java/errorprone.xml/AvoidDuplicateLiterals">
+        <properties>
+            <property name="maxDuplicateLiterals" value="3" />
+            <property name="minimumLength"        value="5" />
+            <property name="skipAnnotations"      value="true" />
+        </properties>
+    </rule>
+
+    <!-- Literals first in .equals() comparisons to prevent NPE in test assertions
+         "PENDING".equals(txn.getStatus())  not  txn.getStatus().equals("PENDING") -->
+    <rule ref="category/java/bestpractices.xml/LiteralsFirstInComparisons" />
+
+    <!-- Use Collection.isEmpty() instead of .size() == 0 in test assertions -->
+    <rule ref="category/java/bestpractices.xml/UseCollectionIsEmpty" />
+
+    <!-- Always close resources used in tests (e.g. InputStream, Connection)
+         Prefer @BeforeEach / @AfterEach for setup/teardown of resources. -->
+    <rule ref="category/java/bestpractices.xml/UseTryWithResources">
+        <properties>
+            <property name="closeMethods" value="close,closeQuietly,shutdown,shutdownNow" />
+        </properties>
+    </rule>
+
+    <!-- All overriding methods in test classes must declare @Override -->
+    <rule ref="category/java/bestpractices.xml/MissingOverride" />
+
+    <!-- Preserve the original exception cause when rethrowing in helper methods -->
+    <rule ref="category/java/bestpractices.xml/PreserveStackTrace" />
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         ERROR PRONE (applied to test code)
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Empty catch blocks silently swallow exceptions in tests —
+         this can make tests pass even when the code under test throws.
+         Always rethrow or fail explicitly. -->
+    <rule ref="category/java/errorprone.xml/EmptyCatchBlock" />
+
+    <!-- Never catch NullPointerException in tests — fix the root cause -->
+    <rule ref="category/java/errorprone.xml/AvoidCatchingNPE" />
+
+    <!-- Never catch Throwable in tests — it masks AssertionError from JUnit -->
+    <rule ref="category/java/errorprone.xml/AvoidCatchingThrowable" />
+
+    <!-- Use .equals() to compare objects — never == for String/object comparison -->
+    <rule ref="category/java/errorprone.xml/CompareObjectsWithEquals" />
+
+    <!-- Use .equals() to compare Strings — not == -->
+    <rule ref="category/java/errorprone.xml/UseEqualsToCompareStrings" />
+
+    <!-- Fix broken null checks in test assertions -->
+    <rule ref="category/java/errorprone.xml/BrokenNullCheck" />
+
+    <!-- Never return from a finally block in test cleanup — it swallows failures -->
+    <rule ref="category/java/errorprone.xml/ReturnFromFinallyBlock" />
+
+    <!-- Never assign inside a condition in test code -->
+    <rule ref="category/java/errorprone.xml/AssignmentInOperand" />
+
+    <!-- Flag operations whose result is discarded: str.toUpperCase() without assignment -->
+    <rule ref="category/java/errorprone.xml/UselessOperationOnImmutable" />
+
+    <!-- Flag no-op self-assignments: expected = expected -->
+    <rule ref="category/java/errorprone.xml/IdempotentOperations" />
+
+    <!-- Never use new BigDecimal(0.1) in financial test data — use new BigDecimal("0.1") -->
+    <rule ref="category/java/errorprone.xml/AvoidDecimalLiteralsInBigDecimalConstructor" />
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         CODE STYLE (applied to test code)
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Always use braces on control statements in test helper methods -->
+    <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+        <properties>
+            <property name="checkIfElseStmt"   value="true" />
+            <property name="checkSingleIfStmt" value="true" />
+            <property name="checkWhileStmt"    value="true" />
+            <property name="checkForStmt"      value="true" />
+            <property name="checkDoWhileStmt"  value="true" />
+            <property name="checkCaseStmt"     value="false" />
+            <property name="allowEmptyLoop"    value="false" />
+        </properties>
+    </rule>
+
+    <!-- Remove unused imports in test classes -->
+    <rule ref="category/java/codestyle.xml/UnnecessaryImport" />
+
+    <!-- Remove redundant modifiers in test classes -->
+    <rule ref="category/java/codestyle.xml/UnnecessaryModifier" />
+
+    <!-- Remove unnecessary semicolons -->
+    <rule ref="category/java/codestyle.xml/UnnecessarySemicolon" />
+
+    <!-- Remove unnecessary return statements at end of void test helper methods -->
+    <rule ref="category/java/codestyle.xml/UnnecessaryReturn" />
+
+    <!-- Limit static imports in test classes (e.g. Mockito.*, Assertions.*) -->
+    <rule ref="category/java/codestyle.xml/TooManyStaticImports">
+        <properties>
+            <!-- Tests legitimately use more static imports (Mockito, AssertJ, etc.) -->
+            <property name="maximumStaticImports" value="8" />
+        </properties>
+    </rule>
+
+    <!-- Test class names must follow conventions: *Test, *Tests, *IT, *Spec -->
+    <rule ref="category/java/codestyle.xml/ClassNamingConventions">
+        <properties>
+            <!-- Test classes follow suffix conventions, not utility pattern -->
+            <property name="testClassPattern"    value="[A-Z][a-zA-Z0-9]+(Test|Tests|IT|Spec|Should)" />
+            <property name="abstractClassPattern" value="Abstract[A-Z][a-zA-Z0-9]+" />
+        </properties>
+    </rule>
+
+    <!-- Field names in test classes follow camelCase -->
+    <rule ref="category/java/codestyle.xml/FieldNamingConventions" />
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         DESIGN (relaxed thresholds for test code)
+         Test classes are typically larger and more verbose than production classes.
+         Thresholds are deliberately higher to accommodate @BeforeEach setup,
+         multiple @Test methods, and parameterized test data.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- COGNITIVE COMPLEXITY — relaxed for test methods.
+         Test methods set up state, execute the unit, and assert outcomes,
+         which naturally increases their cognitive score.
+         Threshold of 20 instead of production's 15. -->
+    <rule ref="category/java/design.xml/CognitiveComplexity">
+        <properties>
+            <property name="reportLevel" value="20" />
+        </properties>
+    </rule>
+
+    <!-- CYCLOMATIC COMPLEXITY — relaxed for test classes.
+         Integration tests and parameterized tests add legitimate branching. -->
+    <rule ref="category/java/design.xml/CyclomaticComplexity">
+        <properties>
+            <property name="classReportLevel"  value="40" />
+            <property name="methodReportLevel" value="15" />
+        </properties>
+    </rule>
+
+    <!-- Maximum method length — test methods are more verbose than production.
+         80 lines allows for Given/When/Then structure with multiple assertions. -->
+    <rule ref="category/java/design.xml/ExcessiveMethodLength">
+        <properties>
+            <property name="minimum" value="80" />
+        </properties>
+    </rule>
+
+    <!-- Maximum class length — test classes accumulate many test methods. -->
+    <rule ref="category/java/design.xml/ExcessiveClassLength">
+        <properties>
+            <property name="minimum" value="1000" />
+        </properties>
+    </rule>
+
+    <!-- Maximum methods per test class — large test classes signal too many
+         responsibilities. Consider splitting by feature or scenario group. -->
+    <rule ref="category/java/design.xml/TooManyMethods">
+        <properties>
+            <property name="maxmethods" value="30" />
+        </properties>
+    </rule>
+
+    <!-- Maximum fields per test class (@Mock, @InjectMocks, test data fields) -->
+    <rule ref="category/java/design.xml/TooManyFields">
+        <properties>
+            <property name="maxfields" value="20" />
+        </properties>
+    </rule>
+
+    <!-- Excessive parameter lists in test data builder / factory methods -->
+    <rule ref="category/java/design.xml/ExcessiveParameterList">
+        <properties>
+            <property name="minimum" value="10" />
+        </properties>
+    </rule>
+
+    <!-- Use interface types in variable declarations in test helpers -->
+    <rule ref="category/java/design.xml/LooseCoupling" />
+
+    <!-- Fields that are never modified after assignment should be final -->
+    <rule ref="category/java/design.xml/ImmutableField" />
+
+    <!-- Remove overriding methods that only call super with same args -->
+    <rule ref="category/java/design.xml/UselessOverridingMethod" />
+
+    <!-- Collapse collapsible if statements in test helper methods -->
+    <rule ref="category/java/design.xml/CollapsibleIfStatements" />
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         PERFORMANCE (applied to test code)
+         Poor test performance causes slow pipelines.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Never use new Date() / Calendar in test data — use java.time
+         Tests with time-dependent assertions need deterministic, timezone-safe values:
+         LocalDate.of(2024, 1, 15)  not  new Date() -->
+    <rule ref="category/java/performance.xml/AvoidCalendarDateCreation" />
+
+    <!-- String concatenation in loops (e.g. building test data) should use StringBuilder -->
+    <rule ref="category/java/performance.xml/UseStringBufferForStringAppends" />
+
+    <!-- Never do: new String("test value") — use the literal directly -->
+    <rule ref="category/java/performance.xml/StringInstantiation" />
+
+    <!-- Remove redundant default field initialisation in test fixtures -->
+    <rule ref="category/java/performance.xml/RedundantFieldInitializer" />
+
+    <!-- Use BigInteger/BigDecimal constants instead of new BigInteger("0") etc. -->
+    <rule ref="category/java/performance.xml/BigIntegerInstantiation" />
+
+    <!-- Use !str.isEmpty() instead of str.equals("") in test assertions -->
+    <rule ref="category/java/performance.xml/InefficientEmptyStringCheck" />
+
+    <!-- Use list.toArray(new String[0]) — correct JVM-optimised form -->
+    <rule ref="category/java/performance.xml/OptimizableToArrayCall" />
+
+</ruleset>

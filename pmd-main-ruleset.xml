@@ -1,0 +1,669 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="Absa PMD Main Rules - Spring Boot REST Services"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0
+                             https://pmd.sourceforge.net/ruleset_2_0_0.xsd">
+
+    <description>
+        Comprehensive PMD 7.23.0 ruleset for Spring Boot backend microservices.
+        Covers: Best Practices, Code Style, Design, Error Prone,
+                Multithreading, Performance, and Security.
+        Tuned for enterprise Java development — Absa Engineering Standards.
+
+        Usage (build.gradle):
+            pmd {
+              toolVersion = '7.23.0'
+              sourceSets   = [sourceSets.main]
+              ruleSetFiles = files('config/pmd/pmd-main-ruleset.xml')
+              ruleSets     = []
+            }
+    </description>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         BEST PRACTICES
+         Enforces correct Java usage, modern idioms, and common-sense rules.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Avoid hard-coding IP addresses in source code -->
+    <rule ref="category/java/bestpractices.xml/AvoidUsingHardCodedIP" />
+
+    <!-- Always check the result of ResultSet.next() before reading -->
+    <rule ref="category/java/bestpractices.xml/CheckResultSet" />
+
+    <!-- Use primitive literals instead of new Integer(x), new Boolean(x) etc. -->
+    <rule ref="category/java/bestpractices.xml/PrimitiveWrapperInstantiation" />
+
+    <!-- Flag unused formal method parameters -->
+    <rule ref="category/java/bestpractices.xml/UnusedFormalParameter" />
+
+    <!-- Flag declared but never-used local variables -->
+    <rule ref="category/java/bestpractices.xml/UnusedLocalVariable" />
+
+    <!-- Flag private fields that are declared but never used -->
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateField" />
+
+    <!-- Flag private methods that are declared but never called -->
+    <rule ref="category/java/bestpractices.xml/UnusedPrivateMethod" />
+
+    <!-- Flag while (true) / while (false) literals -->
+    <rule ref="category/java/bestpractices.xml/WhileLoopWithLiteralBoolean" />
+
+    <!-- Prefer varargs over Object[] parameters where appropriate -->
+    <rule ref="category/java/bestpractices.xml/UseVarargs" />
+
+    <!-- Always close AutoCloseable resources with try-with-resources -->
+    <rule ref="category/java/bestpractices.xml/UseTryWithResources">
+        <properties>
+            <property name="closeMethods" value="close,closeQuietly,shutdown,shutdownNow" />
+        </properties>
+    </rule>
+
+    <!-- Prefer EnumSet/EnumMap over HashSet/HashMap for enum keys -->
+    <rule ref="category/java/bestpractices.xml/UseEnumCollections" />
+
+    <!-- Use Collection.isEmpty() instead of .size() == 0 -->
+    <rule ref="category/java/bestpractices.xml/UseCollectionIsEmpty" />
+
+    <!-- Never reassign loop control variables (e.g. for loop index) -->
+    <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables" />
+
+    <!-- Never reassign method parameters — use local variables instead -->
+    <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters" />
+
+    <!-- Do not define constants in interfaces — use a dedicated constants class -->
+    <rule ref="category/java/bestpractices.xml/ConstantsInInterface" />
+
+    <!-- Default switch label must be the last case -->
+    <rule ref="category/java/bestpractices.xml/DefaultLabelNotLastInSwitchStmt" />
+
+    <!-- Literals first in .equals() comparisons to prevent NPE -->
+    <!-- e.g.  "ACTIVE".equals(status)  instead of  status.equals("ACTIVE") -->
+    <rule ref="category/java/bestpractices.xml/LiteralsFirstInComparisons" />
+
+    <!-- All overriding methods must declare @Override -->
+    <rule ref="category/java/bestpractices.xml/MissingOverride" />
+
+    <!-- When re-throwing exceptions, preserve the original cause -->
+    <rule ref="category/java/bestpractices.xml/PreserveStackTrace" />
+
+    <!-- All switch statements must have a default label -->
+    <rule ref="category/java/bestpractices.xml/SwitchStmtsShouldHaveDefault" />
+
+    <!-- Never use System.out.println in production code — use SLF4J -->
+    <rule ref="category/java/bestpractices.xml/SystemPrintln" />
+
+    <!-- Never use e.printStackTrace() — use a proper logger -->
+    <rule ref="category/java/bestpractices.xml/AvoidPrintStackTrace" />
+
+    <!-- Do not store externally provided arrays directly — defensive copy -->
+    <rule ref="category/java/bestpractices.xml/ArrayIsStoredDirectly" />
+
+    <!-- Do not expose internal arrays via return — defensive copy -->
+    <rule ref="category/java/bestpractices.xml/MethodReturnsInternalArray" />
+
+    <!-- Guard log statements: log.debug("id=" + id) wastes CPU if DEBUG is off.
+         Use: if (log.isDebugEnabled()) { log.debug("id={}", id); }
+         or the SLF4J parameterized form directly. -->
+    <rule ref="category/java/bestpractices.xml/GuardLogStatement" />
+
+    <!-- Modernise legacy collection types -->
+    <rule ref="category/java/bestpractices.xml/ReplaceHashtableWithMap" />
+    <rule ref="category/java/bestpractices.xml/ReplaceVectorWithList" />
+    <rule ref="category/java/bestpractices.xml/ReplaceEnumerationWithIterator" />
+
+    <!-- One variable declaration per line for clarity -->
+    <rule ref="category/java/bestpractices.xml/OneDeclarationPerLine">
+        <properties>
+            <property name="strictMode" value="true" />
+        </properties>
+    </rule>
+
+    <!-- Maximum 2 control variables in a for-loop -->
+    <rule ref="category/java/bestpractices.xml/ForLoopVariableCount">
+        <properties>
+            <property name="maximumVariables" value="2" />
+        </properties>
+    </rule>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         CODE STYLE
+         Consistent, readable formatting and naming conventions.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- No empty control statement bodies (if, while, for, try, etc.) -->
+    <rule ref="category/java/codestyle.xml/EmptyControlStatement" />
+
+    <!-- Do not explicitly extend Object — it is implicit in Java -->
+    <rule ref="category/java/codestyle.xml/ExtendsObject" />
+
+    <!-- Replace for(;;) with while(true) or a proper condition -->
+    <rule ref="category/java/codestyle.xml/ForLoopShouldBeWhileLoop" />
+
+    <!-- Limit static imports to keep code readable -->
+    <rule ref="category/java/codestyle.xml/TooManyStaticImports">
+        <properties>
+            <property name="maximumStaticImports" value="4" />
+        </properties>
+    </rule>
+
+    <!-- Remove fully qualified names when the type is already imported -->
+    <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName" />
+
+    <!-- Remove unused import statements -->
+    <rule ref="category/java/codestyle.xml/UnnecessaryImport" />
+
+    <!-- Remove redundant modifiers (e.g. public on interface methods) -->
+    <rule ref="category/java/codestyle.xml/UnnecessaryModifier" />
+
+    <!-- Remove return statements at end of void methods -->
+    <rule ref="category/java/codestyle.xml/UnnecessaryReturn" />
+
+    <!-- Remove trailing semicolons after class/interface declarations -->
+    <rule ref="category/java/codestyle.xml/UnnecessarySemicolon" />
+
+    <!-- Remove unnecessary parentheses -->
+    <rule ref="category/java/codestyle.xml/UseLessParentheses" />
+
+    <!-- Remove 'this.' when there is no ambiguity -->
+    <rule ref="category/java/codestyle.xml/UselessQualifiedThis" />
+
+    <!-- No dollar signs in identifiers -->
+    <rule ref="category/java/codestyle.xml/AvoidDollarSigns" />
+
+    <!-- Boolean getter methods must start with 'is', 'has', or 'can' -->
+    <rule ref="category/java/codestyle.xml/BooleanGetMethodName" />
+
+    <!-- Flag confusing ternaries that should be simplified -->
+    <rule ref="category/java/codestyle.xml/ConfusingTernary" />
+
+    <!-- Always use braces on control statements — critical for AI-generated code
+         which frequently omits braces on single-line bodies, causing subtle bugs -->
+    <rule ref="category/java/codestyle.xml/ControlStatementBraces">
+        <properties>
+            <property name="checkIfElseStmt"   value="true" />
+            <property name="checkSingleIfStmt" value="true" />
+            <property name="checkWhileStmt"    value="true" />
+            <property name="checkForStmt"      value="true" />
+            <property name="checkDoWhileStmt"  value="true" />
+            <property name="checkCaseStmt"     value="false" />
+            <property name="allowEmptyLoop"    value="false" />
+        </properties>
+    </rule>
+
+    <!-- Class naming conventions aligned to Spring Boot conventions -->
+    <rule ref="category/java/codestyle.xml/ClassNamingConventions">
+        <properties>
+            <property name="utilityClassPattern"  value="[A-Z][a-zA-Z0-9]+(Utils?|Helper|Constants|Config|Builder)" />
+            <property name="abstractClassPattern" value="Abstract[A-Z][a-zA-Z0-9]+" />
+        </properties>
+    </rule>
+
+    <!-- Method names must follow camelCase convention -->
+    <rule ref="category/java/codestyle.xml/MethodNamingConventions" />
+
+    <!-- Field names must follow camelCase convention -->
+    <rule ref="category/java/codestyle.xml/FieldNamingConventions" />
+
+    <!-- Package names must be all lowercase -->
+    <rule ref="category/java/codestyle.xml/PackageCase" />
+
+    <!-- All classes must belong to a package -->
+    <rule ref="category/java/codestyle.xml/NoPackage" />
+
+    <!-- Flag variable names that are too long (max 40 chars) -->
+    <rule ref="category/java/codestyle.xml/LongVariable">
+        <properties>
+            <property name="minimum" value="40" />
+        </properties>
+    </rule>
+
+    <!-- Flag variable names that are too short (less than 2 chars) -->
+    <rule ref="category/java/codestyle.xml/ShortVariable">
+        <properties>
+            <property name="minimum" value="2" />
+        </properties>
+    </rule>
+
+    <!-- Flag method names that are too short (less than 3 chars) -->
+    <rule ref="category/java/codestyle.xml/ShortMethodName">
+        <properties>
+            <property name="minimum" value="3" />
+        </properties>
+    </rule>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         DESIGN
+         Structural and architectural quality. Prevents god classes,
+         excessive complexity, and tight coupling.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Collapse nested if-statements that can be combined with && -->
+    <rule ref="category/java/design.xml/CollapsibleIfStatements" />
+
+    <!-- Simplify ternary expressions: x == true ? y : z  →  x ? y : z -->
+    <rule ref="category/java/design.xml/SimplifiedTernary" />
+
+    <!-- Remove overriding methods that only call super with same args -->
+    <rule ref="category/java/design.xml/UselessOverridingMethod" />
+
+    <!-- Classes with only private constructors should be declared final -->
+    <rule ref="category/java/design.xml/ClassWithOnlyPrivateConstructorsShouldBeFinal" />
+
+    <!-- CYCLOMATIC COMPLEXITY
+         Counts the number of independent paths through a method.
+         classReportLevel lowered to 20 to prevent god classes.
+         methodReportLevel of 10 is the industry standard. -->
+    <rule ref="category/java/design.xml/CyclomaticComplexity">
+        <properties>
+            <property name="classReportLevel"  value="20" />
+            <property name="methodReportLevel" value="10" />
+        </properties>
+    </rule>
+
+    <!-- COGNITIVE COMPLEXITY
+         Measures how hard code is to understand and maintain.
+         Unlike Cyclomatic, it penalises nesting depth:
+           +1 per control flow break (if, for, while, catch, switch case)
+           +N additional for each level of nesting
+         Threshold of 15 is aligned with SonarQube's default.
+         Methods > 15 must be refactored — extract methods, use early returns. -->
+    <rule ref="category/java/design.xml/CognitiveComplexity">
+        <properties>
+            <property name="reportLevel" value="15" />
+        </properties>
+    </rule>
+
+    <!-- NPATH COMPLEXITY
+         Counts acyclic execution paths through a method.
+         200 is a practical threshold — beyond this, testing becomes infeasible. -->
+    <rule ref="category/java/design.xml/NPathComplexity">
+        <properties>
+            <property name="reportLevel" value="200" />
+        </properties>
+    </rule>
+
+    <!-- Maximum lines per method — keep methods short and focused -->
+    <rule ref="category/java/design.xml/ExcessiveMethodLength">
+        <properties>
+            <property name="minimum" value="50" />
+        </properties>
+    </rule>
+
+    <!-- Maximum lines per class — large classes signal missing decomposition -->
+    <rule ref="category/java/design.xml/ExcessiveClassLength">
+        <properties>
+            <property name="minimum" value="500" />
+        </properties>
+    </rule>
+
+    <!-- Maximum public methods/fields/constructors per class -->
+    <rule ref="category/java/design.xml/ExcessivePublicCount">
+        <properties>
+            <property name="minimum" value="20" />
+        </properties>
+    </rule>
+
+    <!-- Maximum parameters per method — use request/command objects beyond 7 -->
+    <rule ref="category/java/design.xml/ExcessiveParameterList">
+        <properties>
+            <property name="minimum" value="7" />
+        </properties>
+    </rule>
+
+    <!-- Maximum import statements — high imports signal too many responsibilities -->
+    <rule ref="category/java/design.xml/ExcessiveImports">
+        <properties>
+            <property name="minimum" value="30" />
+        </properties>
+    </rule>
+
+    <!-- Maximum unique object types referenced per class (coupling) -->
+    <rule ref="category/java/design.xml/CouplingBetweenObjects">
+        <properties>
+            <property name="threshold" value="20" />
+        </properties>
+    </rule>
+
+    <!-- Maximum methods per class — exceeding this signals a god class -->
+    <rule ref="category/java/design.xml/TooManyMethods">
+        <properties>
+            <property name="maxmethods" value="15" />
+        </properties>
+    </rule>
+
+    <!-- Maximum fields per class — exceeding this signals god class or data blob -->
+    <rule ref="category/java/design.xml/TooManyFields">
+        <properties>
+            <property name="maxfields" value="15" />
+        </properties>
+    </rule>
+
+    <!-- God class: class with high complexity, many methods, and low cohesion -->
+    <rule ref="category/java/design.xml/GodClass" />
+
+    <!-- Data class: class with only getters/setters and no real behaviour -->
+    <rule ref="category/java/design.xml/DataClass" />
+
+    <!-- Fields that are never modified after assignment should be final -->
+    <rule ref="category/java/design.xml/ImmutableField" />
+
+    <!-- Instance constants (never-modified static fields) should be static final -->
+    <rule ref="category/java/design.xml/FinalFieldCouldBeStatic" />
+
+    <!-- Field only used in one method should be a local variable -->
+    <rule ref="category/java/design.xml/SingularField" />
+
+    <!-- Do not declare checked exceptions on method signatures
+         (use RuntimeException subtypes in Spring Boot services) -->
+    <rule ref="category/java/design.xml/SignatureDeclareThrowsException" />
+
+    <!-- Use interface types in variable declarations (e.g. List, not ArrayList) -->
+    <rule ref="category/java/design.xml/LooseCoupling" />
+
+    <!-- Classes with only static members should be utility classes (no instances) -->
+    <rule ref="category/java/design.xml/UseUtilityClass" />
+
+    <!-- Mutable static state is dangerous in Spring singleton beans
+         (concurrent requests share the same instance) -->
+    <rule ref="category/java/design.xml/MutableStaticState" />
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         ERROR PRONE
+         Common bugs, unsafe patterns, and risky API usages.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Never use break/continue/return as the last statement in a loop -->
+    <rule ref="category/java/errorprone.xml/AvoidBranchingStatementAsLastInLoop" />
+
+    <!-- Never pass a floating-point literal to BigDecimal constructor
+         e.g. new BigDecimal(0.1) is NOT exactly 0.1 — use new BigDecimal("0.1") -->
+    <rule ref="category/java/errorprone.xml/AvoidDecimalLiteralsInBigDecimalConstructor" />
+
+    <!-- Avoid expressions like double-negation or double-decrement (multiple unary operators) -->
+    <rule ref="category/java/errorprone.xml/AvoidMultipleUnaryOperators" />
+
+    <!-- Never use octal literals (e.g. int x = 07; is 7 in octal = 7 decimal, but
+         int x = 08; is a compile error — confusing and error-prone) -->
+    <rule ref="category/java/errorprone.xml/AvoidUsingOctalValues" />
+
+    <!-- Fix broken null checks: (x != null || x.getValue() > 0) is always true when x is null -->
+    <rule ref="category/java/errorprone.xml/BrokenNullCheck" />
+
+    <!-- Always check the return value of InputStream.skip() -->
+    <rule ref="category/java/errorprone.xml/CheckSkipResult" />
+
+    <!-- Never do: list.toArray(new Object[list.size()]) — use list.toArray(new Object[0]) -->
+    <rule ref="category/java/errorprone.xml/ClassCastExceptionWithToArray" />
+
+    <!-- Never use float/double as a loop counter (precision errors) -->
+    <rule ref="category/java/errorprone.xml/DontUseFloatTypeForLoopIndices" />
+
+    <!-- Empty catch blocks silently swallow exceptions — always log or rethrow -->
+    <rule ref="category/java/errorprone.xml/EmptyCatchBlock" />
+
+    <!-- Flag jumbled loop incrementers: for(int i=0;i<10;j++) -->
+    <rule ref="category/java/errorprone.xml/JumbledIncrementer" />
+
+    <!-- Fix misplaced null checks: if (x.getValue() > 0 && x != null) -->
+    <rule ref="category/java/errorprone.xml/MisplacedNullCheck" />
+
+    <!-- If you override equals(), you must also override hashCode() -->
+    <rule ref="category/java/errorprone.xml/OverrideBothEqualsAndHashcode" />
+
+    <!-- Never return from a finally block — it swallows exceptions -->
+    <rule ref="category/java/errorprone.xml/ReturnFromFinallyBlock" />
+
+    <!-- Flag if statements that are always true or always false -->
+    <rule ref="category/java/errorprone.xml/UnconditionalIfStatement" />
+
+    <!-- Never catch NullPointerException — fix the root cause instead -->
+    <rule ref="category/java/errorprone.xml/AvoidCatchingNPE" />
+
+    <!-- Never catch Throwable — it catches Error subtypes like OutOfMemoryError -->
+    <rule ref="category/java/errorprone.xml/AvoidCatchingThrowable" />
+
+    <!-- Avoid instanceof checks in catch blocks — use multiple catch clauses -->
+    <rule ref="category/java/errorprone.xml/AvoidInstanceofChecksInCatchClause" />
+
+    <!-- Never swallow the original exception when rethrowing
+         e.g. catch (Exception e) { throw new RuntimeException("oops"); }
+         should be: throw new RuntimeException("oops", e); -->
+    <rule ref="category/java/errorprone.xml/AvoidLosingExceptionInformation" />
+
+    <!-- Use .equals() to compare objects, not == (reference equality) -->
+    <rule ref="category/java/errorprone.xml/CompareObjectsWithEquals" />
+
+    <!-- Never do: if (x.equals(null)) — use x == null -->
+    <rule ref="category/java/errorprone.xml/EqualsNull" />
+
+    <!-- Flag no-op operations like: x = x (self-assignment) -->
+    <rule ref="category/java/errorprone.xml/IdempotentOperations" />
+
+    <!-- Never do: x.getClass() when you mean x.class -->
+    <rule ref="category/java/errorprone.xml/InstantiationToGetClass" />
+
+    <!-- Flag explicit assignment of null to variables -->
+    <rule ref="category/java/errorprone.xml/NullAssignment" />
+
+    <!-- Use .equals() to compare String objects, not == -->
+    <rule ref="category/java/errorprone.xml/UseEqualsToCompareStrings" />
+
+    <!-- Flag operations on immutable objects whose results are discarded
+         e.g. String s = "hello"; s.toUpperCase(); (result ignored) -->
+    <rule ref="category/java/errorprone.xml/UselessOperationOnImmutable" />
+
+    <!-- new StringBuffer('x') creates a buffer with capacity 'x' — use "x" instead -->
+    <rule ref="category/java/errorprone.xml/StringBufferInstantiationWithChar" />
+
+    <!-- Flag methods named 'hashcode' (lowercase c) that won't override hashCode() -->
+    <rule ref="category/java/errorprone.xml/SuspiciousHashcodeMethodName" />
+
+    <!-- Flag non-case labels in switch statements -->
+    <rule ref="category/java/errorprone.xml/NonCaseLabelInSwitchStatement" />
+
+    <!-- clone() must call super.clone() -->
+    <rule ref="category/java/errorprone.xml/ProperCloneImplementation" />
+
+    <!-- Never assign inside a condition: if ((x = getValue()) != null) -->
+    <rule ref="category/java/errorprone.xml/AssignmentInOperand" />
+
+    <!-- Never call System.gc() or Runtime.gc() -->
+    <rule ref="category/java/errorprone.xml/DoNotCallGarbageCollectionExplicitly" />
+
+    <!-- Never extend java.lang.Error -->
+    <rule ref="category/java/errorprone.xml/DoNotExtendJavaLangError" />
+
+    <!-- Never call System.exit() in application code -->
+    <rule ref="category/java/errorprone.xml/DoNotTerminateVM" />
+
+    <!-- Never import sun.* packages — they are JDK-internal and unstable -->
+    <rule ref="category/java/errorprone.xml/DontImportSun" />
+
+    <!-- Never import classes from the same package — it is redundant -->
+    <rule ref="category/java/errorprone.xml/ImportFromSamePackage" />
+
+    <!-- Flag duplicate string literals — extract to named constants after 3 occurrences.
+         Minimum length of 5 chars to avoid flagging short, unavoidable literals.
+         Annotations are excluded (Spring annotations repeat class names legitimately). -->
+    <rule ref="category/java/errorprone.xml/AvoidDuplicateLiterals">
+        <properties>
+            <property name="maxDuplicateLiterals" value="3" />
+            <property name="minimumLength"        value="5" />
+            <property name="skipAnnotations"      value="true" />
+        </properties>
+    </rule>
+
+    <!-- SLF4J LOGGING RULES — critical for Spring Boot services -->
+
+    <!-- log.debug("param={}", txn.getId()) format must be valid -->
+    <rule ref="category/java/errorprone.xml/InvalidLogMessageFormat" />
+
+    <!-- Logger fields must be private static final -->
+    <rule ref="category/java/errorprone.xml/LoggerIsNotStaticFinal" />
+
+    <!-- Each class must have at most one logger -->
+    <rule ref="category/java/errorprone.xml/MoreThanOneLogger" />
+
+    <!-- Logger must follow standard SLF4J naming convention -->
+    <rule ref="category/java/errorprone.xml/ProperLogger">
+        <properties>
+            <property name="staticLoggerName" value="log,logger,LOG,LOGGER" />
+        </properties>
+    </rule>
+
+    <!-- Always pass exception as second arg to log: log.error("msg", e) not log.error("msg: " + e) -->
+    <rule ref="category/java/errorprone.xml/UseCorrectExceptionLogging" />
+
+    <!-- RESOURCE MANAGEMENT
+         Automatically detect resources that are opened but never closed.
+         ByteArrayOutputStream etc. are excluded — they don't need explicit closing. -->
+    <rule ref="category/java/errorprone.xml/CloseResource">
+        <properties>
+            <property name="closeTargets" value="close,closeQuietly,shutdown,shutdownNow" />
+            <property name="allowedResourceTypes"
+                      value="java.io.ByteArrayOutputStream,
+                             java.io.ByteArrayInputStream,
+                             java.io.StringWriter,
+                             java.io.CharArrayWriter,
+                             java.util.stream.Stream,
+                             java.util.stream.IntStream,
+                             java.util.stream.LongStream,
+                             java.util.stream.DoubleStream" />
+        </properties>
+    </rule>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         MULTITHREADING
+         Concurrency bugs are extremely costly in Spring Boot services.
+         All Spring beans are singletons — shared across concurrent requests.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Classic broken pattern: volatile keyword missing on singleton instance field -->
+    <rule ref="category/java/multithreading.xml/DoubleCheckedLocking" />
+
+    <!-- Avoid synchronized on entire method — use synchronized blocks on specific locks -->
+    <rule ref="category/java/multithreading.xml/AvoidSynchronizedAtMethodLevel" />
+
+    <!-- ThreadGroup is unsafe and deprecated — use ExecutorService instead -->
+    <rule ref="category/java/multithreading.xml/AvoidThreadGroup" />
+
+    <!-- Volatile fields have limited utility — consider AtomicReference alternatives -->
+    <rule ref="category/java/multithreading.xml/AvoidUsingVolatileField" />
+
+    <!-- Never call thread.run() directly — use thread.start() -->
+    <rule ref="category/java/multithreading.xml/DontCallThreadRun" />
+
+    <!-- Flag singleton patterns where the instance is not safely published -->
+    <rule ref="category/java/multithreading.xml/NonThreadSafeSingleton">
+        <properties>
+            <property name="checkNonStaticMethods" value="true" />
+            <property name="checkStaticMethods"    value="true" />
+        </properties>
+    </rule>
+
+    <!-- Static DateFormat/NumberFormat fields are not thread-safe
+         Use ThreadLocal or java.time formatters instead -->
+    <rule ref="category/java/multithreading.xml/UnsynchronizedStaticFormatter" />
+
+    <!-- Always use notifyAll() instead of notify() to avoid thread starvation -->
+    <rule ref="category/java/multithreading.xml/UseNotifyAllInsteadOfNotify" />
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         PERFORMANCE
+         Efficient patterns for high-throughput banking microservices.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Use BigInteger.ZERO / BigInteger.ONE instead of new BigInteger("0") -->
+    <rule ref="category/java/performance.xml/BigIntegerInstantiation" />
+
+    <!-- Never do: "" + x — use String.valueOf(x) instead -->
+    <rule ref="category/java/performance.xml/AddEmptyString" />
+
+    <!-- Use StringBuilder.append('x') not append("x") for single characters -->
+    <rule ref="category/java/performance.xml/AppendCharacterWithChar" />
+
+    <!-- Replace array copy loops with System.arraycopy() -->
+    <rule ref="category/java/performance.xml/AvoidArrayLoops" />
+
+    <!-- Never use new Date() or Calendar.getInstance() — use java.time API
+         java.util.Calendar is mutable and NOT thread-safe in Spring singletons -->
+    <rule ref="category/java/performance.xml/AvoidCalendarDateCreation" />
+
+    <!-- Replace new FileInputStream/FileOutputStream with Files.newInputStream/newOutputStream
+         The stream-based API does not lock files unnecessarily -->
+    <rule ref="category/java/performance.xml/AvoidFileStream" />
+
+    <!-- Consecutive sb.append("a").append("b") calls on different lines can be chained -->
+    <rule ref="category/java/performance.xml/ConsecutiveAppendsShouldReuse" />
+
+    <!-- sb.append("a" + "b") should be sb.append("a").append("b") -->
+    <rule ref="category/java/performance.xml/ConsecutiveLiteralAppends" />
+
+    <!-- Use !str.isEmpty() instead of str.equals("") or str.length() == 0 -->
+    <rule ref="category/java/performance.xml/InefficientEmptyStringCheck" />
+
+    <!-- Never concatenate inside StringBuilder: sb.append("x" + y) -->
+    <rule ref="category/java/performance.xml/InefficientStringBuffering" />
+
+    <!-- Use list.toArray(new String[0]) not list.toArray(new String[list.size()]) -->
+    <rule ref="category/java/performance.xml/OptimizableToArrayCall" />
+
+    <!-- Remove redundant default field initialisation: int x = 0; boolean b = false; -->
+    <rule ref="category/java/performance.xml/RedundantFieldInitializer" />
+
+    <!-- Never do: new String("hello") — use the literal "hello" directly -->
+    <rule ref="category/java/performance.xml/StringInstantiation" />
+
+    <!-- Never do: str.toString() when str is already a String -->
+    <rule ref="category/java/performance.xml/StringToString" />
+
+    <!-- Replace Vector with ArrayList -->
+    <rule ref="category/java/performance.xml/UseArrayListInsteadOfVector" />
+
+    <!-- Use Arrays.asList() instead of manually populating a list -->
+    <rule ref="category/java/performance.xml/UseArraysAsList" />
+
+    <!-- Use str.indexOf('x') instead of str.indexOf("x") for single char search -->
+    <rule ref="category/java/performance.xml/UseIndexOfChar" />
+
+    <!-- Remove String.valueOf() wrapping in string concatenation contexts -->
+    <rule ref="category/java/performance.xml/UselessStringValueOf" />
+
+    <!-- STRING CONCATENATION IN LOOPS — critical for high-throughput services
+         result += x in a loop is O(n²) memory allocation.
+         Use StringBuilder for any loop concatenation. -->
+    <rule ref="category/java/performance.xml/UseStringBufferForStringAppends" />
+
+    <!-- Use sb.length() == 0 instead of sb.toString().length() == 0 -->
+    <rule ref="category/java/performance.xml/UseStringBufferLength" />
+
+    <!-- If a switch has fewer than 3 cases, use if/else instead -->
+    <rule ref="category/java/performance.xml/TooFewBranchesForASwitchStatement">
+        <properties>
+            <property name="minimumNumberCaseForASwitch" value="3" />
+        </properties>
+    </rule>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SECURITY
+         PMD 7 dedicated security category.
+         Non-negotiable for POPIA / FICA / PCI-DSS compliance at Absa.
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Never hardcode cryptographic keys or passwords in source code.
+         Use AWS Secrets Manager, environment variables, or Spring @Value injection. -->
+    <rule ref="category/java/security.xml/HardCodedCryptographicKey" />
+
+    <!-- Never hardcode IVs (Initialisation Vectors) for cryptographic ciphers.
+         IVs must be randomly generated per encryption operation. -->
+    <rule ref="category/java/security.xml/InsecureCryptoIv" />
+
+</ruleset>
